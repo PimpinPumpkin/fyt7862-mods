@@ -56,6 +56,24 @@ To see the startup line without rebooting, kill blink's child process. The paren
 su -c 'kill $(pidof blink | tr " " "\n" | sort -n | tail -1)'
 ```
 
+## Road test results
+
+Tested in the Outback with mSBC on, mic gain **5**, and the stock puck mic taped into the **top-left corner
+of the windshield**. We drove around the city and at 70 mph on the highway, with the listener on the other
+end at home:
+
+- A **huge improvement** over stock. Callers can still hear the engine under hard acceleration and cars
+  passing, but it is not bad. It is slightly worse than a 2018 Outback's factory CarPlay, which is a good
+  result for a head-unit kit mic.
+- **CarPlay calls go through blink too.** Before this fix, CarPlay calls sounded 8 kHz. With
+  `persist.blinkbt.msbc=1` they sound HD (checked parked). So CarPlay call audio is carried by blink's
+  HFP/SCO link, and the msbc and AEC settings here apply to both CarPlay and plain BT calls.
+- **Faint echo on the far end.** The person on the other end could occasionally hear their own voice come
+  back quietly, on a delay. That is the car speakers leaking into the car mic past blink's echo canceller.
+  It was quiet enough to ignore. If it bothers you, lower the call volume a notch first, then try tuning
+  `persist.btaec.delay` (see below).
+- Phone compatibility, the likely reason FYT ships mSBC off, was not an issue with an iPhone 15.
+
 ## Other knobs blink reads
 
 All are `persist.*` props read at blink startup. Unset means the built-in default.
@@ -72,8 +90,17 @@ All are `persist.*` props read at blink startup. Unset means the built-in defaul
 During a call it logs `Aec mic(...) delay(...) aec(1) noice(3) agc(2) ...`, which shows the live
 processing settings.
 
-Next things to try for road noise: mic gain 7 -> 5 (max gain boosts noise and can clip), and a better mic
-position. Wideband fixes the muffled part, not mic distance.
+Mic gain 5 worked well on the road (7 boosts road noise and can clip). Wideband fixes the muffled sound;
+mic position fixes the "far away" sound.
+
+Echo tuning, if the far end hears itself: the log line during a call showed `delay(0)` even though the
+startup default is 10. Try `setprop persist.btaec.delay` at 20, 40, then 60, restarting blink and making a
+test call each time; keep whichever value makes the echo quietest. `persist.btaec.switch 0` turns AEC off
+entirely, which only makes sense as a diagnostic.
+
+Noise suppression runs at WebRTC level 3 (the most aggressive, `noice(3)` in the log) and no prop for it
+was found. If callers hear a "swooshy" or underwater sound when you accelerate, lowering it would mean
+patching the binary.
 
 Config files, for reference: `/system/res/bluetooth/blink_config.ini` (the AT-style command/indicator
 table between the SYU apps and blink), `/data/blink/bt_conf.ini` (local name + pair list),
