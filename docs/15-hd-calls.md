@@ -58,8 +58,9 @@ su -c 'kill $(pidof blink | tr " " "\n" | sort -n | tail -1)'
 
 ## Road test results
 
-Tested in the Outback with mSBC on, mic gain **5**, and the stock puck mic taped into the **top-left corner
-of the windshield**. We drove around the city and at 70 mph on the highway, with the listener on the other
+Tested in the Outback with mSBC on, mic gain **5**, and the **external** stock puck mic (plugged into the
+mic jack, not the head unit's built-in mic) taped into the **top-left corner of the windshield**. The
+built-in mic was not tested; it is probably worse, since it sits in the dash near the AC vents and fan. We drove around the city and at 70 mph on the highway, with the listener on the other
 end at home:
 
 - A **huge improvement** over stock. Callers can still hear the engine under hard acceleration and cars
@@ -68,8 +69,8 @@ end at home:
 - **CarPlay calls go through blink too.** Before this fix, CarPlay calls sounded 8 kHz. With
   `persist.blinkbt.msbc=1` they sound HD (checked parked). So CarPlay call audio is carried by blink's
   HFP/SCO link, and the msbc and AEC settings here apply to both CarPlay and plain BT calls.
-- **Faint echo on the far end.** The person on the other end could occasionally hear their own voice come
-  back quietly, on a delay. That is the car speakers leaking into the car mic past blink's echo canceller.
+- **Faint echo on the far end.** On a plain Bluetooth call (not CarPlay) at highway speed, the person on
+  the other end could occasionally hear their own voice come back quietly, on a delay. That is the car speakers leaking into the car mic past blink's echo canceller.
   It was quiet enough to ignore. If it bothers you, lower the call volume a notch first, then try tuning
   `persist.btaec.delay` (see below).
 - Phone compatibility, the likely reason FYT ships mSBC off, was not an issue with an iPhone 15.
